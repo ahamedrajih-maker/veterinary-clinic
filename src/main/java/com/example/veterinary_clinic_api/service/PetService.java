@@ -31,6 +31,22 @@ public class PetService {
                         ));
     }
 
+
+    public Pet updatePet(Long petId, Pet updatedPet) {
+
+        Pet existingPet = getPetById(petId);
+
+        existingPet.setName(updatedPet.getName());
+        existingPet.setSpecies(updatedPet.getSpecies());
+        existingPet.setBreed(updatedPet.getBreed());
+        existingPet.setAge(updatedPet.getAge());
+        existingPet.setOwnerId(updatedPet.getOwnerId());
+
+        return petRepository.save(existingPet);
+    }
+
+
+
     // Get all pets
     public List<Pet> getAllPets() {
         return petRepository.findAll();

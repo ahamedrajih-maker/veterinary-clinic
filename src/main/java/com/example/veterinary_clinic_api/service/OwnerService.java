@@ -39,4 +39,19 @@ public class OwnerService {
 
         ownerRepository.deleteById(ownerId);
     }
+
+
+    public Owner updateOwner(Long ownerId, Owner updatedOwner) {
+
+        Owner existingOwner = getOwnerById(ownerId);
+
+        existingOwner.setName(updatedOwner.getName());
+        existingOwner.setPhone(updatedOwner.getPhone());
+        existingOwner.setEmail(updatedOwner.getEmail());
+        existingOwner.setAddress(updatedOwner.getAddress());
+
+        return ownerRepository.save(existingOwner);
+    }
+
+
 }

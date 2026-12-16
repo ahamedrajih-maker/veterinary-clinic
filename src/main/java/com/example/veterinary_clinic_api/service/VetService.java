@@ -31,6 +31,20 @@ public class VetService {
                         ));
     }
 
+
+    public Vet updateVet(Long vetId, Vet updatedVet) {
+
+        Vet existingVet = getVetById(vetId);
+
+        existingVet.setName(updatedVet.getName());
+        existingVet.setSpecialization(updatedVet.getSpecialization());
+        existingVet.setPhone(updatedVet.getPhone());
+        existingVet.setEmail(updatedVet.getEmail());
+
+        return vetRepository.save(existingVet);
+    }
+
+
     // Get all veterinarians
     public List<Vet> getAllVets() {
         return vetRepository.findAll();

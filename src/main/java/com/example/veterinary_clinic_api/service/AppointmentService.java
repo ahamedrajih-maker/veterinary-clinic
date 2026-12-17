@@ -5,20 +5,24 @@ import com.example.veterinary_clinic_api.model.Appointment;
 import com.example.veterinary_clinic_api.repository.AppointmentRepository;
 import com.example.veterinary_clinic_api.exception.InvalidAppointmentException;
 import com.example.veterinary_clinic_api.exception.ResourceNotFoundException;
+
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class AppointmentService {
 
     private final AppointmentRepository appointmentRepository;
+    private final AppointmentRule appointmentRule;
 
     public AppointmentService(
-            AppointmentRepository appointmentRepository) {
+            AppointmentRepository appointmentRepository,
+            AppointmentRule appointmentRule) {
+
         this.appointmentRepository = appointmentRepository;
+        this.appointmentRule = appointmentRule;
     }
 
     // Create an appointment with booking rules
@@ -45,37 +49,19 @@ public class AppointmentService {
                         appointment.getAppointmentDateTime()
                 );
 
-        // Rule 2 and Rule 3: Prevent double booking
-        // and allow emergency appointments to displace routine ones
-        for (Appointment existing : existingAppointments) {
-
-            // Ignore cancelled or already displaced appointments
-            if ("CANCELLED".equalsIgnoreCase(existing.getStatus())
-                    || "DISPLACED".equalsIgnoreCase(existing.getStatus())) {
-                continue;
-            }
-
-            boolean newIsEmergency =
-                    "EMERGENCY".equalsIgnoreCase(appointment.getType());
-
-            boolean existingIsRoutine =
-                    "ROUTINE".equalsIgnoreCase(existing.getType());
-
-            if (newIsEmergency && existingIsRoutine) {
-
-                // Displace the existing routine appointment
-                existing.setStatus("DISPLACED");
-                appointmentRepository.save(existing);
-
-            } else {
-
-                throw new InvalidAppointmentException(
-                        "This veterinarian already has an appointment at this time");
-            }
-        }
+        // Apply the selected appointment variant rule
+        appointmentRule.applyRule(appointment, existingAppointments);
 
         // Set the new appointment status
         appointment.setStatus("SCHEDULED");
+
+        // Save displaced appointments
+        for (Appointment existing : existingAppointments) {
+
+            if ("DISPLACED".equalsIgnoreCase(existing.getStatus())) {
+                appointmentRepository.save(existing);
+            }
+        }
 
         return appointmentRepository.save(appointment);
     }

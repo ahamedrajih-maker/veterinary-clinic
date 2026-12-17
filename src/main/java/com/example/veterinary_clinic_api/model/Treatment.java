@@ -1,6 +1,19 @@
 
 package com.example.veterinary_clinic_api.model;
 
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+
+@JsonTypeInfo(
+        use = JsonTypeInfo.Id.NAME,
+        include = JsonTypeInfo.As.PROPERTY,
+        property = "treatmentType"
+)
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = Vaccination.class, name = "VACCINATION"),
+        @JsonSubTypes.Type(value = Surgery.class, name = "SURGERY"),
+        @JsonSubTypes.Type(value = CheckUp.class, name = "CHECKUP")
+})
 public abstract class Treatment {
 
     private Long treatmentId;
